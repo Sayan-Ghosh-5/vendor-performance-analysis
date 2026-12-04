@@ -1,0 +1,21 @@
+{
+  "n_low": 15,
+  "n_rest": 45,
+  "mean_margin_low": 0.3348,
+  "mean_margin_rest": 0.3133,
+  "diff_pp": 2.15,
+  "relative_lift_pct": 6.9,
+  "ci95_pp": [
+    -1.31,
+    5.62
+  ],
+  "t_stat": 1.296,
+  "df": 20.0,
+  "p_value": 0.20984927876528262,
+  "cohens_d": 0.438,
+  "mann_whitney_p": 0.44235573329514055,
+  "q1_vs_q4_diff_pp": 3.32,
+  "q1_vs_q4_p": 0.06996790259325081,
+  "bulk_spearman_rho": -0.935,
+  "bulk_spearman_p": 0.0
+}
