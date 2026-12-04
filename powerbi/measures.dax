@@ -1,0 +1,31 @@
+-- Import all pbi_*.csv files. Model: fact_sales / fact_purchases → dim_vendor (VendorNumber),
+-- fact_sales → dim_brand (Brand). Create a Calendar table on SalesDate.
+
+Total Sales = SUM ( fact_sales[SalesDollars] )
+Total Excise Tax = SUM ( fact_sales[ExciseTax] )
+COGS = SUMX ( fact_sales, fact_sales[SalesQuantity] * RELATED ( dim_brand[AvgUnitCost] ) )
+Gross Profit = [Total Sales] - [COGS]
+Net Profit = [Gross Profit] - [Total Excise Tax]
+Profit Margin % = DIVIDE ( [Net Profit], [Total Sales] )
+
+Purchase Dollars = SUM ( fact_purchases[Dollars] )
+Top 10 Spend Share % =
+DIVIDE (
+    CALCULATE ( [Purchase Dollars],
+        TOPN ( 10, ALL ( dim_vendor[VendorNumber] ), [Purchase Dollars], DESC ) ),
+    CALCULATE ( [Purchase Dollars], ALL ( dim_vendor ) )
+)
+
+On-Time Delivery % = AVERAGE ( fact_purchases[OnTimeFlag] )
+Avg Lead Time (days) =
+    AVERAGEX ( fact_purchases, DATEDIFF ( fact_purchases[PODate], fact_purchases[ReceivingDate], DAY ) )
+
+Unsold Capital = SUM ( unsold_inventory[CapitalLocked] )
+Stock Turnover =
+    DIVIDE ( SUM ( fact_sales[SalesQuantity] ), SUM ( fact_purchases[Quantity] ) )
+
+Vendor Score = AVERAGE ( dim_vendor[Score] )
+Margin Gap (pp) =
+VAR LowTier  = CALCULATE ( [Profit Margin %], margin_tiers[PerformanceTier] = "Low (Q1)" )
+VAR RestTier = CALCULATE ( [Profit Margin %], margin_tiers[PerformanceTier] <> "Low (Q1)" )
+RETURN ( LowTier - RestTier ) * 100
